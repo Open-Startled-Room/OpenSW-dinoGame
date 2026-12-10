@@ -7,7 +7,13 @@ test_background.py  —  background.py 단독 테스트
     ESC   : 종료
 """
 
+import sys
+from pathlib import Path
+
 import pygame
+
+# config.py 는 상위 폴더(프로젝트 최상위)에 있으므로 import 검색 경로에 추가
+sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 from config import WIDTH, HEIGHT, FPS, GAME_SPEED, GROUND_Y, PLAYER_X, PLAYER_WIDTH, PLAYER_HEIGHT
 from background import Background
