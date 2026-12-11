@@ -37,6 +37,25 @@ class Player:
         self.vel_y = 0.0
         self.is_jumping = False
 
+    def jump(self):
+        """지면에 있을 때만 점프 허용 (2단 점프 방지)"""
+        if not self.is_jumping:
+            self.is_jumping = True
+            self.vel_y = float(JUMP_VELOCITY)
+
+    def update(self, dt=1 / FPS):
+        """매 프레임 중력 적용 및 지면 착지 판정 (dt: 초 단위 경과 시간)"""
+        if self.is_jumping:
+            self.vel_y += GRAVITY * dt
+            self.bottom_y += self.vel_y * dt
+
+            if self.bottom_y >= GROUND_Y:
+                self.bottom_y = float(GROUND_Y)
+                self.vel_y = 0.0
+                self.is_jumping = False
+
+            self.rect.bottom = round(self.bottom_y)
+
     def draw(self, screen):
         """화면에 캐릭터 그리기"""
         pygame.draw.rect(screen, BLACK, self.rect)
@@ -45,17 +64,24 @@ class Player:
 if __name__ == "__main__":
     pygame.init()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
-    pygame.display.set_caption("Player Test - Step 1")
+    pygame.display.set_caption("Player Test - Step 2 (Jump & Gravity)")
     clock = pygame.time.Clock()
 
     player = Player()
     running = True
 
     while running:
-        clock.tick(FPS)
+        dt = clock.tick(FPS) / 1000.0
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key in (pygame.K_SPACE, pygame.K_UP):
+                    player.jump()
+                elif event.key == pygame.K_r:
+                    player.reset()
+
+        player.update(dt)
 
         screen.fill(WHITE)
         pygame.draw.line(screen, BLACK, (0, GROUND_Y), (WIDTH, GROUND_Y), 2)
