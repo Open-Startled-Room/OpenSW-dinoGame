@@ -2,7 +2,7 @@ import pygame
 from player.player import Player
 from obstacle.obstacle import ObstacleManager
 from background.background import Background
-# from ui import UI
+from ui.ui import UI
 from config import WIDTH, HEIGHT, FPS, GAME_SPEED
 
 # Pygame 초기화
@@ -24,6 +24,9 @@ background = Background()
 
 # 장애물 관리자 생성
 obstacles = ObstacleManager()
+
+# UI 생성
+ui = UI()
 
 # 게임 실행 여부
 running = True
@@ -56,6 +59,7 @@ while running:
                     player.reset()
                     background.reset()
                     obstacles.reset()
+                    ui.reset()
                     state = "running"
                     print("Game Restart!")
 
@@ -82,10 +86,14 @@ while running:
             state = "game_over"
             print("Game Over!")
 
+        if state == "running":
+            ui.update(dt)
+
     # 화면 그리기
     background.draw(screen)
     obstacles.draw(screen)
     player.draw(screen)
+    ui.draw(screen, state)
 
     # 화면 갱신
     pygame.display.flip()
