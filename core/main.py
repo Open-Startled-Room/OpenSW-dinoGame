@@ -1,4 +1,37 @@
+import pygame
 # from player import Player
 # from obstacle import ObstacleManager
 # from background import Background
 # from ui import UI
+from config import WIDTH, HEIGHT, FPS, WHITE
+
+# Pygame 초기화
+pygame.init()
+
+# 게임 화면 생성
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Runner Game")
+
+# 프레임 관리 객체 생성
+clock = pygame.time.Clock()
+
+# 게임 실행 여부
+running = True
+
+# 게임 루프
+while running:
+    dt = clock.tick(FPS) / 1000
+
+    # 이벤트 처리
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+
+    # 화면 그리기
+    screen.fill(WHITE)
+
+    # 화면 갱신
+    pygame.display.flip()
+
+# Pygame 종료
+pygame.quit()
