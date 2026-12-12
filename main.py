@@ -67,10 +67,10 @@ while running:
                 running = False
 
             # 임시 게임 오버 테스트
-            elif event.key == pygame.K_g:
-                if state == "running":
-                    state = "game_over"
-                    print("Game Over!")
+            # elif event.key == pygame.K_g:
+            #     if state == "running":
+            #         state = "game_over"
+            #         print("Game Over!")
 
     # 게임 상태 갱신
     if state == "running":
