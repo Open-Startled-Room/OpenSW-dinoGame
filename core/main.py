@@ -11,6 +11,7 @@ pygame.init()
 # 게임 화면 생성
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Runner Game")
+pygame.key.stop_text_input()
 
 # 프레임 관리 객체 생성
 clock = pygame.time.Clock()
@@ -25,6 +26,16 @@ while running:
     # 이벤트 처리
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
+            running = False
+
+    # 키보드 입력 처리
+    if event.type == pygame.KEYDOWN:
+        print(event.key, pygame.key.name(event.key), flush=True)
+
+        if event.key == pygame.K_SPACE:
+            print("Jump!", flush=True)
+
+        elif event.key == pygame.K_ESCAPE:
             running = False
 
     # 화면 그리기
