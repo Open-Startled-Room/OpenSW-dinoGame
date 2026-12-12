@@ -76,6 +76,12 @@ while running:
         background.update(dt, GAME_SPEED)
         obstacles.update(dt, GAME_SPEED)
 
+        # 캐릭터와 장애물 충돌 판정
+        player_hitbox = player.get_hitbox()
+        if any(player_hitbox.colliderect(obs.rect) for obs in obstacles.obstacles):
+            state = "game_over"
+            print("Game Over!")
+
     # 화면 그리기
     background.draw(screen)
     obstacles.draw(screen)
