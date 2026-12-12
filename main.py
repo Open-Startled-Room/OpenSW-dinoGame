@@ -1,9 +1,9 @@
 import pygame
-# from player import Player
-# from obstacle import ObstacleManager
-# from background import Background
-# from ui import UI
-from config import WIDTH, HEIGHT, FPS, WHITE
+from player.player import Player
+from obstacle.obstacle import ObstacleManager
+from background.background import Background
+from ui.ui import UI
+from config import WIDTH, HEIGHT, FPS, GAME_SPEED
 
 # Pygame 초기화
 pygame.init()
@@ -15,6 +15,18 @@ pygame.key.stop_text_input()
 
 # 프레임 관리 객체 생성
 clock = pygame.time.Clock()
+
+# 캐릭터 생성
+player = Player()
+
+# 배경 생성
+background = Background()
+
+# 장애물 관리자 생성
+obstacles = ObstacleManager()
+
+# UI 생성
+ui = UI()
 
 # 게임 실행 여부
 running = True
@@ -31,37 +43,57 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    # 키보드 입력 처리
-    if event.type == pygame.KEYDOWN:
-        print(event.key, pygame.key.name(event.key), flush=True)
+        # 키보드 입력 처리
+        if event.type == pygame.KEYDOWN:
+            print(event.key, pygame.key.name(event.key), flush=True)
 
-        if event.key == pygame.K_SPACE:
-            if state == "start":
-                state = "running"
-                print("Game Start!")
+            if event.key == pygame.K_SPACE:
+                if state == "start":
+                    state = "running"
+                    print("Game Start!")
                 
-            elif state == "running":
-                print("Jump!")
+                elif state == "running":
+                    player.jump()
 
-            elif state == "game_over":
-                state = "running"
-                print("Game Restart!")
+                elif state == "game_over":
+                    player.reset()
+                    background.reset()
+                    obstacles.reset()
+                    ui.reset()
+                    state = "running"
+                    print("Game Restart!")
 
-        elif event.key == pygame.K_ESCAPE:
-            running = False
+            elif event.key == pygame.K_ESCAPE:
+                running = False
 
-        # 임시 게임 오버 테스트
-        elif event.key == pygame.K_g:
-            if state == "running":
-                state = "game_over"
-                print("Game Over!")
+            # 임시 게임 오버 테스트
+            # elif event.key == pygame.K_g:
+            #     if state == "running":
+            #         state = "game_over"
+            #         print("Game Over!")
 
     # 게임 상태 갱신
     if state == "running":
-        pass
+        keys = pygame.key.get_pressed()
+        player.duck(keys[pygame.K_DOWN])
+        player.update(dt)
+        background.update(dt, GAME_SPEED)
+        obstacles.update(dt, GAME_SPEED)
+
+        # 캐릭터와 장애물 충돌 판정
+        player_hitbox = player.get_hitbox()
+        if any(player_hitbox.colliderect(obs.rect) for obs in obstacles.obstacles):
+            state = "game_over"
+            print("Game Over!")
+
+        if state == "running":
+            ui.update(dt)
 
     # 화면 그리기
-    screen.fill(WHITE)
+    background.draw(screen)
+    obstacles.draw(screen)
+    player.draw(screen)
+    ui.draw(screen, state)
 
     # 화면 갱신
     pygame.display.flip()
